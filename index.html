@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GourmetPlanner - Kitchen Inventory, Meals & Budget</title>
+    <!-- Outfit Font for Modern Premium Look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <span class="brand-logo">🍏</span>
+                <div class="brand-text">
+                    <h1>GourmetPlanner</h1>
+                    <span class="brand-tag">Kitchen Suite</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-link active" data-view="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a href="#pantry" class="nav-link" data-view="pantry">
+                    <span class="nav-icon">🥫</span>
+                    <span class="nav-label">Pantry Stock</span>
+                    <span class="badge" id="badge-pantry" style="display: none;">0</span>
+                </a>
+                <a href="#shopping" class="nav-link" data-view="shopping">
+                    <span class="nav-icon">🛒</span>
+                    <span class="nav-label">Shopping List</span>
+                    <span class="badge" id="badge-shopping" style="display: none;">0</span>
+                </a>
+                <a href="#meals" class="nav-link" data-view="meals">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-label">Meal Planner</span>
+                </a>
+                <a href="#recipes" class="nav-link" data-view="recipes">
+                    <span class="nav-icon">🍳</span>
+                    <span class="nav-label">Recipes & AI</span>
+                </a>
+                <a href="#budget" class="nav-link" data-view="budget">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-label">Budget Tracker</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">👨‍🍳</div>
+                    <div class="user-info">
+                        <div class="user-name">Gourmet Chef</div>
+                        <div class="user-status">Active Plan</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-workspace">
+            <header class="topbar glass-panel">
+                <div class="topbar-left">
+                    <h3 class="system-time-stamp" id="current-date-time">Sunday, July 5, 2026</h3>
+                </div>
+                <div class="topbar-right">
+                    <div class="quick-status-widget">
+                        <span class="widget-icon">💵</span>
+                        <div class="widget-content">
+                            <span class="widget-label">Quick Budget Spent</span>
+                            <strong class="widget-value" id="topbar-budget-spent">$0.00</strong>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Container for Active Components -->
+            <section class="content-viewport" id="main-content">
+                <!-- Dynamically Rendered by View Manager -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Script references -->
+    <script type="module" src="app.js"></script>
+    <script>
+        // Update top date and clock details
+        function updateDate() {
+            const dateEl = document.getElementById("current-date-time");
+            if (dateEl) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateEl.textContent = now.toLocaleDateString('en-US', options);
+            }
+        }
+        setInterval(updateDate, 60000);
+        updateDate();
+
+        // Listen for budget updates to keep topbar in sync
+        window.addEventListener('storage', () => {
+            updateTopbarBudget();
+        });
+        
+        // Custom polling helper for state sync in index.html
+        function updateTopbarBudget() {
+            const budgetEl = document.getElementById("topbar-budget-spent");
+            if (budgetEl) {
+                try {
+                    const budgetData = JSON.parse(localStorage.getItem("gp_budget"));
+                    if (budgetData && typeof budgetData.spentThisMonth === 'number') {
+                        budgetEl.textContent = `$${budgetData.spentThisMonth.toFixed(2)}`;
+                    } else {
+                        budgetEl.textContent = "$85.50"; // default initial seed
+                    }
+                } catch(e) {
+                    budgetEl.textContent = "$85.50";
+                }
+            }
+        }
+        // Poll regularly to catch immediate internal state saves
+        setInterval(updateTopbarBudget, 1000);
+        updateTopbarBudget();
+    </script>
+</body>
+</html>
